@@ -82,22 +82,38 @@
   <!-- Logika JavaScript -->
   <script>
     // 1. Masukkan URL Apps Script Anda (/exec) dan Nomor WhatsApp Admin di bawah ini:+6285955255839
-    const API_URL =https://script.google.com/macros/s/AKfycbzlo2coDoJgIQngjkOoBfidW4EYAQQzS8Cxjm5TWFb93OJHTukPqZsbS7xpE2GSTNyBAg/exec
+    const API_URLconst API_URL = "https://script.google.com/macros/s/AKfycbzlo2coDoJgIQngjkOoBfidW4EYAQQzS8Cxjm5TWFb93OJHTukPqZsbS7xpE2GSTNyBAg/exec"; =https://script.google.com/macros/s/AKfycbzlo2coDoJgIQngjkOoBfidW4EYAQQzS8Cxjm5TWFb93OJHTukPqZsbS7xpE2GSTNyBAg/exec
     const WA_ADMIN = "6281234567890"; // Format: 628xxxxxxxxxx (awalan 62)
 
     let products = [];
     let cart = [];
 
-    async function loadProducts() {
-      try {
-        const res = await fetch(API_URL);
-        const json = await res.json();
-        products = json.data;
-        renderProducts();
-      } catch (err) {
-        document.getElementById("product-loading").innerHTML = "<p class='text-red-500 font-semibold'>Gagal memuat produk dari database.</p>";
-      }
+async function loadProducts() {
+  try {
+    const res = await fetch(API_URL);
+
+    if (!res.ok) {
+      throw new Error("Gagal mengambil data dari server");
     }
+
+    const json = await res.json();
+
+    // Membaca data berbentuk array langsung atau json.data
+    products = Array.isArray(json) ? json : (json.data || []);
+
+    if (!Array.isArray(products)) {
+      throw new Error("Format data produk tidak sesuai");
+    }
+
+    renderProducts();
+
+  } catch (err) {
+    console.error("Kesalahan:", err);
+
+    document.getElementById("product-loading").innerHTML =
+      "<p class='text-red-500 font-semibold'>Gagal memuat produk. Periksa koneksi Apps Script.</p>";
+  }
+}
 
     function renderProducts() {
       const grid = document.getElementById("product-grid");
